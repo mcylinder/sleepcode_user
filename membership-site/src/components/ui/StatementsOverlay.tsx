@@ -1,24 +1,29 @@
 'use client';
 
 import { useEffect } from 'react';
-import type { ScriptConcept } from '@/lib/audio/playPlan';
 
 const num = (n: number) => String(n).padStart(2, '0');
 
-// In-player list of every affirmation (from the session's manifest). Audio keeps playing.
-// Esc, the Close button, or a tap outside the panel dismisses it.
+export type TranscriptLine = {
+  key: string;
+  text: string;
+  title?: string;
+};
+
+// In-player affirmations in the order they play (Focus↔Immersion slice).
+// Esc, Close, or a tap outside dismisses; audio keeps playing.
 export default function StatementsOverlay({
   open,
   onClose,
   title,
   subtitle,
-  concepts,
+  lines,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   subtitle?: string;
-  concepts: ScriptConcept[];
+  lines: TranscriptLine[];
 }) {
   useEffect(() => {
     if (!open) return;
@@ -58,19 +63,17 @@ export default function StatementsOverlay({
         </div>
 
         <ol className="flex-1 overflow-y-auto overscroll-contain pb-6">
-          {concepts.map((concept, i) => (
+          {lines.map((line, i) => (
             <li
-              key={concept.id}
+              key={line.key}
               className="grid grid-cols-[28px_1fr] gap-3 border-t border-[rgba(255,255,255,0.08)] py-4"
             >
               <span className="pt-[3px] font-mono text-[12px] text-p-muted">{num(i + 1)}</span>
               <div className="flex flex-col gap-[6px]">
-                {concept.title && <span className="text-[12px] font-semibold text-p-muted">{concept.title}</span>}
-                {concept.lines.map((line, j) => (
-                  <p key={j} className="text-[16px] leading-[1.55]">
-                    {line}
-                  </p>
-                ))}
+                {line.title ? (
+                  <span className="text-[12px] font-semibold text-p-muted">{line.title}</span>
+                ) : null}
+                <p className="text-[16px] leading-[1.55]">{line.text}</p>
               </div>
             </li>
           ))}

@@ -326,7 +326,7 @@ export default function PlayerSettingsSheet({
                       onClick={() => onChange({ repeat: count })}
                       className={`flex-1 rounded-[9px] py-2.5 text-[13px] ${
                         on
-                          ? 'bg-p-tile-active text-p-fg shadow-[inset_0_0_0_1px_var(--hairline-strong)]'
+                          ? 'bg-[var(--selected-bg)] font-semibold text-p-fg shadow-[inset_0_0_0_1.5px_var(--p-accent)]'
                           : 'text-p-muted'
                       }`}
                     >

@@ -18,23 +18,32 @@ export interface SessionManifest {
   pulse?: { path?: string };
 }
 
+export interface ScriptLine {
+  text: string;
+  variantId: number;
+}
+
 export interface ScriptConcept {
   id: number;
   title?: string;
-  lines: string[];
+  lines: ScriptLine[];
+}
+
+export function statementKey(conceptId: number, variantId: number): string {
+  return `${conceptId}:${variantId}`;
 }
 
 // Script page: every statement's text, grouped by concept (in concept order), variants in order.
 // Returns [] when the manifest has no text yet.
 export function buildScript(manifest: SessionManifest): ScriptConcept[] {
   const titles = new Map((manifest.concepts ?? []).map((c) => [c.id, c.title]));
-  const byConcept = new Map<number, { variant: number; text: string }[]>();
+  const byConcept = new Map<number, ScriptLine[]>();
   for (const statement of manifest.statements ?? []) {
     const ids = conceptVariantOf(statement);
     const text = statement.text?.trim();
     if (!ids || !text) continue;
     const lines = byConcept.get(ids.concept) ?? [];
-    lines.push({ variant: ids.variant, text });
+    lines.push({ variantId: ids.variant, text });
     byConcept.set(ids.concept, lines);
   }
   return [...byConcept.entries()]
@@ -42,13 +51,20 @@ export function buildScript(manifest: SessionManifest): ScriptConcept[] {
     .map(([id, lines]) => ({
       id,
       title: titles.get(id),
-      lines: lines.sort((a, b) => a.variant - b.variant).map((l) => l.text),
+      lines: lines.sort((a, b) => a.variantId - b.variantId),
     }));
+}
+
+export interface PlayEntry {
+  conceptId: number;
+  variantId: number;
 }
 
 export interface PlayPlan {
   pulseUrl: string;
   statementUrls: string[];
+  /** Same order as statementUrls — used for Focus/Immersion transcript dimming. */
+  entries: PlayEntry[];
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -82,12 +98,21 @@ export function buildPlayPlan(manifest: SessionManifest, fileUrl: (filename: str
 
   const order = shuffle([...byConcept.keys()]);
   const variantIds = Array.from(new Set([...byConcept.values()].flatMap((v) => [...v.keys()]))).sort((a, b) => a - b);
-  const filenames = variantIds.flatMap((variant) =>
-    order.map((concept) => byConcept.get(concept)?.get(variant)).filter((name): name is string => !!name),
+  const entries: PlayEntry[] = variantIds.flatMap((variant) =>
+    order
+      .map((concept) => {
+        const filename = byConcept.get(concept)?.get(variant);
+        return filename ? { conceptId: concept, variantId: variant, filename } : null;
+      })
+      .filter((e): e is { conceptId: number; variantId: number; filename: string } => !!e),
   );
 
   const pulsePath = manifest.pulse?.path;
   const pulseName = pulsePath?.endsWith('.m4a') ? pulsePath.split('/').pop()! : 'pulse.m4a';
 
-  return { pulseUrl: fileUrl(pulseName), statementUrls: filenames.map(fileUrl) };
+  return {
+    pulseUrl: fileUrl(pulseName),
+    statementUrls: entries.map((e) => fileUrl(e.filename)),
+    entries: entries.map(({ conceptId, variantId }) => ({ conceptId, variantId })),
+  };
 }

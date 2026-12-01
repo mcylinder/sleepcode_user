@@ -76,9 +76,9 @@ export default async function SessionTranscriptPage({
                 {concept.title && (
                   <span className="text-[13px] font-semibold text-ink-muted">{concept.title}</span>
                 )}
-                {concept.lines.map((line, j) => (
-                  <p key={j} className="text-[17px] leading-[1.55] text-ink">
-                    {line}
+                {concept.lines.map((line) => (
+                  <p key={line.variantId} className="text-[17px] leading-[1.55] text-ink">
+                    {line.text}
                   </p>
                 ))}
               </div>

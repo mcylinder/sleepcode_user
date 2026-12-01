@@ -95,13 +95,24 @@ export function SheetHeader({
   tone?: 'site' | 'player';
   actionLabel?: string;
 }) {
+  const player = tone === 'player';
+  const isDone = actionLabel === 'Done';
+
   return (
     <div className="flex items-center justify-between gap-3">
       <span className="text-[18px] font-semibold">{title}</span>
       <button
         type="button"
         onClick={onCancel}
-        className={`min-h-[44px] text-[15px] font-medium ${tone === 'player' ? 'text-p-muted' : 'text-ink-muted'}`}
+        className={
+          isDone
+            ? `min-h-[40px] rounded-full px-5 text-[15px] font-semibold ${
+                player
+                  ? 'bg-p-accent text-p-on-accent'
+                  : 'bg-accent text-on-accent'
+              }`
+            : `min-h-[44px] text-[15px] font-medium ${player ? 'text-p-muted' : 'text-ink-muted'}`
+        }
       >
         {actionLabel}
       </button>

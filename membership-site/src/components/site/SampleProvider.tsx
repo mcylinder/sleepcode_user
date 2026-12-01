@@ -50,7 +50,14 @@ export default function SampleProvider({ children }: { children: React.ReactNode
         if (!response.ok) return;
         const manifest = (await response.json()) as SessionManifest;
         const concepts = buildScript(manifest);
-        if (!cancelled) setLines(concepts.slice(0, SAMPLE_SIZE).map((c) => c.lines[0]).filter(Boolean));
+        if (!cancelled) {
+          setLines(
+            concepts
+              .slice(0, SAMPLE_SIZE)
+              .map((c) => c.lines[0]?.text)
+              .filter((text): text is string => Boolean(text)),
+          );
+        }
 
         const plan = buildPlayPlan(manifest, fileUrl);
         if (!plan.statementUrls.length) return;

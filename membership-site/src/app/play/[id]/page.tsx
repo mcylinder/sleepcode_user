@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
@@ -17,7 +17,14 @@ import {
 } from '@/lib/catalog';
 import { useMembership } from '@/hooks/useMembership';
 import { fetchBackgroundMedia, fetchSessionMedia, RequestError } from '@/lib/authedFetch';
-import { buildPlayPlan, buildScript, type ScriptConcept, type SessionManifest } from '@/lib/audio/playPlan';
+import {
+  buildPlayPlan,
+  buildScript,
+  statementKey,
+  type PlayEntry,
+  type ScriptConcept,
+  type SessionManifest,
+} from '@/lib/audio/playPlan';
 import { PulseWidthPreview } from '@/lib/audio/PulseWidthPreview';
 import { SessionEngine } from '@/lib/audio/SessionEngine';
 import { StayAwake } from '@/lib/audio/StayAwake';
@@ -199,6 +206,8 @@ function Player({ session }: { session: Session }) {
   const [script, setScript] = useState<ScriptConcept[]>([]);
   /** Loaded affirmation clips (variants), not concept count — drives Statements max. */
   const [clipCount, setClipCount] = useState(0);
+  /** Play-order identity for each clip — dims transcript lines outside Focus↔Immersion. */
+  const [playEntries, setPlayEntries] = useState<PlayEntry[]>([]);
   const [promptPending, setPromptPending] = useState(false);
   const [promptOpen, setPromptOpen] = useState(false);
   const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
@@ -301,6 +310,7 @@ function Player({ session }: { session: Session }) {
     let cancelled = false;
     setLoad({ kind: 'loading', loaded: 0, total: 0 });
     setClipCount(0);
+    setPlayEntries([]);
     const pendingNotice = pendingVoiceNoticeRef.current;
     pendingVoiceNoticeRef.current = null;
     setVoiceNotice(pendingNotice);
@@ -315,6 +325,7 @@ function Player({ session }: { session: Session }) {
       if (!plan.statementUrls.length) throw new Error('This session\u2019s audio isn\u2019t available yet.');
       if (cancelled) return;
       setScript(buildScript(manifest));
+      setPlayEntries(plan.entries);
       pulseUrlRef.current = plan.pulseUrl;
       await engine!.load(plan, (loaded, total) => {
         if (!cancelled) setLoad({ kind: 'loading', loaded, total });
@@ -738,6 +749,25 @@ function Player({ session }: { session: Session }) {
   const voiceName = findVoice(prefs.voiceId)?.name ?? VOICES[0]?.name ?? 'Owen';
   const mixLabel = backgroundMixLabel(prefs.background);
   const statusLine = backgroundStatusLabel(prefs.background, voiceName);
+  const transcriptLines = useMemo(() => {
+    if (!playEntries.length) return [];
+    const byKey = new Map<string, { text: string; title?: string }>();
+    for (const concept of script) {
+      for (const line of concept.lines) {
+        byKey.set(statementKey(concept.id, line.variantId), {
+          text: line.text,
+          title: concept.title,
+        });
+      }
+    }
+    const count = effectiveStatements(prefs, clipCount || playEntries.length);
+    return playEntries.slice(0, count).flatMap((entry) => {
+      const key = statementKey(entry.conceptId, entry.variantId);
+      const found = byKey.get(key);
+      if (!found) return [];
+      return [{ key, text: found.text, title: found.title }];
+    });
+  }, [playEntries, script, prefs, clipCount]);
 
   let status: ReactNode = null;
   if (load.kind === 'loading') {
@@ -760,7 +790,7 @@ function Player({ session }: { session: Session }) {
 
   return (
     <main
-      className="relative flex min-h-screen min-h-[100dvh] flex-col overflow-hidden text-p-fg"
+      className="relative flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden text-p-fg"
       style={{ background: playing ? 'var(--p-bg-playing)' : 'var(--p-bg)', transition: 'background 2.6s ease' }}
     >
       {/* Soft ambient blob — exploratory; behind chrome/rings only. */}
@@ -786,13 +816,13 @@ function Player({ session }: { session: Session }) {
         />
       </div>
       <div
-        className="relative z-10 flex items-center justify-between gap-3 px-[clamp(22px,4vw,48px)] pb-3 pt-[calc(12px+env(safe-area-inset-top,0px))] text-[15px] text-p-muted [@media(min-height:760px)]:pb-2 [@media(min-height:760px)]:pt-[calc(8px+env(safe-area-inset-top,0px))]"
+        className="relative z-10 flex shrink-0 items-center justify-between gap-3 px-[clamp(22px,4vw,48px)] pb-3 pt-[calc(12px+env(safe-area-inset-top,0px))] text-[15px] text-p-muted [@media(min-height:760px)]:pb-2 [@media(min-height:760px)]:pt-[calc(8px+env(safe-area-inset-top,0px))]"
         style={chromeStyle}
         aria-hidden={!chromeVisible}
       >
         <Link href="/library" className="flex min-h-[44px] items-center">&lsaquo; Back</Link>
         <div className="flex items-center gap-2">
-          {script.length > 0 && (
+          {transcriptLines.length > 0 && (
             <button
               type="button"
               onClick={() => {
@@ -834,14 +864,14 @@ function Player({ session }: { session: Session }) {
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto box-border flex w-full max-w-[520px] flex-1 flex-col items-center px-[clamp(22px,4vw,48px)] pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
+      <div className="relative z-10 mx-auto box-border flex min-h-0 w-full max-w-[520px] flex-1 flex-col items-center px-[clamp(22px,4vw,48px)]">
         <div
-          className="flex w-full flex-1 flex-col items-center"
+          className="flex min-h-0 w-full flex-1 flex-col items-center overflow-y-auto"
           onClick={panel ? () => setPanel(null) : undefined}
         >
-          <div className="flex w-full flex-col items-center gap-5 pt-1">
-            {/* Height-capped so larger rings don’t shove tiles off short screens. */}
-            <div style={{ width: 'min(72vw, 42dvh, 300px)' }}>
+          <div className="flex w-full flex-col items-center gap-3 pt-1 [@media(min-height:700px)]:gap-5">
+            {/* Shrink on short phones so Mix + CTAs stay above the home indicator. */}
+            <div className="w-[min(64vw,34dvh,280px)] shrink [@media(min-height:700px)]:w-[min(72vw,42dvh,300px)]">
               <Rings
                 color="var(--p-accent)"
                 glowing={playing}
@@ -873,31 +903,28 @@ function Player({ session }: { session: Session }) {
               </Rings>
             </div>
 
-            <div className="flex flex-col items-center gap-2">
-              <h1 className="text-center text-[clamp(24px,2.8vw,30px)] font-medium tracking-[-0.02em]">
+            <div className="flex shrink-0 flex-col items-center gap-2">
+              <h1 className="text-center text-[clamp(22px,2.8vw,30px)] font-medium tracking-[-0.02em]">
                 {sessionLabel(session)}
               </h1>
               <p className="text-center text-[14px] text-p-muted">{statusLine}</p>
             </div>
 
-            <div className="flex flex-col items-center gap-2">
+            <div className="flex shrink-0 flex-col items-center gap-2">
               <ListenHistory refreshKey={historyKey} />
               <p className="min-h-[20px] text-center text-[14px] text-p-muted" role="status">
                 {status}
               </p>
             </div>
           </div>
-
-          <div className="flex-1" />
         </div>
 
         <div
-          className="flex w-full flex-col gap-5"
+          className="flex w-full shrink-0 flex-col gap-4 pb-[calc(20px+env(safe-area-inset-bottom,0px))] pt-3"
           style={chromeStyle}
           aria-hidden={!chromeVisible}
           onClick={(e) => e.stopPropagation()}
         >
-          <PlayerIntro open={introOpen} onClose={() => setIntroOpen(false)} />
           <MixFader
             voiceMix={prefs.voiceMix}
             backgroundName={mixLabel.name}
@@ -912,6 +939,8 @@ function Player({ session }: { session: Session }) {
           />
         </div>
       </div>
+
+      <PlayerIntro open={introOpen} onClose={() => setIntroOpen(false)} />
 
       <Sheet open={panel === 'length'} onClose={closePanel} label="Length" tone="player">
         <SheetHeader title="Length" onCancel={closePanel} tone="player" actionLabel="Done" />
@@ -1017,7 +1046,7 @@ function Player({ session }: { session: Session }) {
         onClose={() => setStatementsOpen(false)}
         title={session.title}
         subtitle={sessionSubtitle(session)}
-        concepts={script}
+        lines={transcriptLines}
       />
       <SaveSettingsPrompt
         open={promptOpen && !shadeOn && !introOpen && !statementsOpen && panel === null}

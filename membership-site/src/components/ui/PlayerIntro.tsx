@@ -30,7 +30,7 @@ const TIPS = [
   },
 ];
 
-// First-visit tips as an inline strip. Does not block play.
+// First-visit tips as a centered overlay. Does not block play after dismiss.
 export default function PlayerIntro({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open) return null;
 
@@ -41,36 +41,43 @@ export default function PlayerIntro({ open, onClose }: { open: boolean; onClose:
 
   return (
     <div
-      className="w-full rounded-[16px] border border-p-chip-border bg-p-sheet px-4 py-4 text-p-fg"
-      role="region"
+      className="fixed inset-0 z-40 flex items-start justify-center overflow-y-auto bg-[rgba(6,10,10,0.5)] px-4 pb-8 pt-[max(16px,calc(env(safe-area-inset-top,0px)+12px))]"
+      role="dialog"
+      aria-modal="true"
       aria-labelledby="player-intro-title"
+      onClick={dismiss}
     >
-      <div className="flex items-start justify-between gap-3">
-        <h2 id="player-intro-title" className="text-[16px] font-semibold tracking-[-0.01em]">
-          Before you start
-        </h2>
-        <button
-          type="button"
-          onClick={dismiss}
-          className="shrink-0 text-[13px] font-semibold text-p-accent"
-        >
-          Got it
-        </button>
-      </div>
-      <ul className="mt-3 flex flex-col gap-2.5">
-        {TIPS.map((tip) => (
-          <li key={tip.title} className="flex flex-col gap-0.5">
-            <span className="text-[13px] font-semibold">{tip.title}</span>
-            <span className="text-[13px] leading-[1.45] text-p-muted">{tip.body}</span>
-          </li>
-        ))}
-      </ul>
-      <Link
-        href="/how-to-listen"
-        className="mt-3 inline-block text-[13px] font-medium text-p-muted underline underline-offset-4"
+      <div
+        className="mt-[min(6vh,40px)] w-full max-w-[400px] rounded-[16px] border border-p-chip-border bg-p-sheet px-4 py-4 text-p-fg shadow-[0_24px_60px_-28px_rgba(0,0,0,0.7)]"
+        onClick={(e) => e.stopPropagation()}
       >
-        Full listening guide
-      </Link>
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="player-intro-title" className="text-[16px] font-semibold tracking-[-0.01em]">
+            Before you start
+          </h2>
+          <button
+            type="button"
+            onClick={dismiss}
+            className="shrink-0 text-[13px] font-semibold text-p-accent"
+          >
+            Got it
+          </button>
+        </div>
+        <ul className="mt-3 flex flex-col gap-2.5">
+          {TIPS.map((tip) => (
+            <li key={tip.title} className="flex flex-col gap-0.5">
+              <span className="text-[13px] font-semibold">{tip.title}</span>
+              <span className="text-[13px] leading-[1.45] text-p-muted">{tip.body}</span>
+            </li>
+          ))}
+        </ul>
+        <Link
+          href="/how-to-listen"
+          className="mt-3 inline-block text-[13px] font-medium text-p-muted underline underline-offset-4"
+        >
+          Full listening guide
+        </Link>
+      </div>
     </div>
   );
 }

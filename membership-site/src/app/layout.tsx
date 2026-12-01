@@ -50,6 +50,8 @@ export const viewport: Viewport = {
   themeColor: '#10131a',
   // Midnight everywhere; the player darkens this client-side while playing.
   colorScheme: 'dark',
+  // Needed for env(safe-area-inset-*) on notched phones / home indicator.
+  viewportFit: 'cover',
 }
 
 export default function RootLayout({
