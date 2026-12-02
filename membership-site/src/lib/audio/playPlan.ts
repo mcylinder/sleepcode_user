@@ -98,13 +98,14 @@ export function buildPlayPlan(manifest: SessionManifest, fileUrl: (filename: str
 
   const order = shuffle([...byConcept.keys()]);
   const variantIds = Array.from(new Set([...byConcept.values()].flatMap((v) => [...v.keys()]))).sort((a, b) => a - b);
-  const entries: PlayEntry[] = variantIds.flatMap((variant) =>
+  type Planned = PlayEntry & { filename: string };
+  const planned: Planned[] = variantIds.flatMap((variant) =>
     order
       .map((concept) => {
         const filename = byConcept.get(concept)?.get(variant);
         return filename ? { conceptId: concept, variantId: variant, filename } : null;
       })
-      .filter((e): e is { conceptId: number; variantId: number; filename: string } => !!e),
+      .filter((e): e is Planned => !!e),
   );
 
   const pulsePath = manifest.pulse?.path;
@@ -112,7 +113,7 @@ export function buildPlayPlan(manifest: SessionManifest, fileUrl: (filename: str
 
   return {
     pulseUrl: fileUrl(pulseName),
-    statementUrls: entries.map((e) => fileUrl(e.filename)),
-    entries: entries.map(({ conceptId, variantId }) => ({ conceptId, variantId })),
+    statementUrls: planned.map((e) => fileUrl(e.filename)),
+    entries: planned.map(({ conceptId, variantId }) => ({ conceptId, variantId })),
   };
 }
