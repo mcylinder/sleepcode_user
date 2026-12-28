@@ -26,7 +26,7 @@ export default function SiteHeader() {
     return () => window.removeEventListener('keydown', onKey);
   }, [menuOpen]);
 
-  const library = nav[0];
+  const library = nav.find((item) => item.href === '/library') ?? nav[0];
 
   return (
     <header className="relative">

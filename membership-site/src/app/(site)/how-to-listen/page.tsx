@@ -3,6 +3,16 @@ import { pageMeta } from '@/lib/site';
 import ListenCta from '@/components/site/ListenCta';
 import { MixIcon, MoonIcon, NatureIcon, RepeatIcon, SettingsIcon, StopwatchIcon } from '@/components/ui/icons';
 
+function HeadphonesGlyph({ size = 26 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+      <path d="M4 13a8 8 0 0 1 16 0" />
+      <rect x="3" y="13" width="4" height="7" rx="1.5" />
+      <rect x="17" y="13" width="4" height="7" rx="1.5" />
+    </svg>
+  );
+}
+
 export const metadata: Metadata = pageMeta(
   'How to listen',
   'A few practical notes on getting the most from a SleepCode session.',
@@ -53,6 +63,12 @@ const GROUPS: { id: string; title: string; items: Item[] }[] = [
         glyph: <GoalGlyph />,
         body: 'Choose the session that fits your goal and make it a habit. The more regularly you hear the same words, the more natural they can start to feel.',
       },
+      {
+        id: 'headphones',
+        title: 'Headphones',
+        glyph: <HeadphonesGlyph />,
+        body: 'The left-right pulse works best with headphones or stereo speakers. A speaker works too. Keep the volume at a comfortable speaking level.',
+      },
     ],
   },
   {
@@ -69,7 +85,7 @@ const GROUPS: { id: string; title: string; items: Item[] }[] = [
         id: 'background',
         title: 'Background',
         glyph: <NatureIcon size={26} />,
-        body: 'In Settings, choose Pulse (bilateral audio stimulation with four stereo widths), Nature, or Music. The status line under the title shows the narrator and background in use.',
+        body: 'In Settings, choose Pulse (bilateral audio stimulation with four stereo widths), Nature, or Music. The left-right pulse works best with headphones or stereo speakers. The status line under the title shows the narrator and background in use.',
       },
       {
         id: 'settings',

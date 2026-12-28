@@ -31,69 +31,120 @@ export default function SampleProvider({ children }: { children: React.ReactNode
   const [playing, setPlaying] = useState(false);
   const engineRef = useRef<SessionEngine | null>(null);
   const stopTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const readyWaiters = useRef<Array<(ready: boolean) => void>>([]);
+  const stopping = useRef(false);
+  const playWhenReady = useRef(false);
+
+  const settleReady = (next: boolean) => {
+    setReady(next);
+    const waiters = readyWaiters.current;
+    readyWaiters.current = [];
+    waiters.forEach((resolve) => resolve(next));
+  };
 
   useEffect(() => {
     if (!free) return;
     let cancelled = false;
     const engine = new SessionEngine();
-    engine.onPlayingChange = setPlaying;
+    engine.onPlayingChange = (next) => {
+      if (!next) stopping.current = false;
+      setPlaying(next && !stopping.current);
+    };
     engineRef.current = engine;
 
     (async () => {
       try {
         const prefs = loadPlayerPrefs();
         const voiceId = mediaVoiceId(prefs.voiceId);
-        if (!voiceId) return;
+        if (!voiceId) {
+          if (!cancelled) settleReady(false);
+          return;
+        }
         const signed = await fetchSessionMedia(free.id, voiceId);
         const fileUrl = (name: string) => `${signed.baseUrl}${encodeURIComponent(name)}?${signed.query}`;
         const response = await fetch(fileUrl('manifest.json'));
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (!cancelled) settleReady(false);
+          return;
+        }
         const manifest = (await response.json()) as SessionManifest;
-        const concepts = buildScript(manifest);
         if (!cancelled) {
           setLines(
-            concepts
-              .slice(0, SAMPLE_SIZE)
-              .map((c) => c.lines[0]?.text)
-              .filter((text): text is string => Boolean(text)),
+            conceptsLines(manifest),
           );
         }
 
         const plan = buildPlayPlan(manifest, fileUrl);
-        if (!plan.statementUrls.length) return;
+        if (!plan.statementUrls.length) {
+          if (!cancelled) settleReady(false);
+          return;
+        }
         engine.setBalance(engineBalance(prefs.voiceMix));
         engine.setVolume(prefs.volume / 100);
         engine.setRepeat(1);
         engine.setPulseWidth(prefsPulseWidth(prefs));
         await engine.load(plan);
-        if (!cancelled) setReady(true);
+        if (!cancelled) settleReady(true);
       } catch {
         // No sample; the page still works.
+        if (!cancelled) settleReady(false);
       }
     })();
 
     return () => {
       cancelled = true;
+      playWhenReady.current = false;
+      settleReady(false);
       if (stopTimer.current) clearTimeout(stopTimer.current);
       engine.dispose();
       engineRef.current = null;
     };
   }, [free]);
 
-  const toggle = async () => {
+  const startPlayback = async () => {
     const engine = engineRef.current;
-    if (!engine?.ready) return;
-    if (engine.playing) {
-      if (stopTimer.current) clearTimeout(stopTimer.current);
-      engine.fadeOutAndStop(SAMPLE_FADE);
-      return;
-    }
+    if (!engine?.ready || stopping.current) return;
     await engine.play();
     if (stopTimer.current) clearTimeout(stopTimer.current);
     stopTimer.current = setTimeout(() => {
+      stopping.current = true;
+      setPlaying(false);
       engineRef.current?.fadeOutAndStop(SAMPLE_FADE);
     }, SAMPLE_SECONDS * 1000);
   };
 
+  const toggle = async () => {
+    const engine = engineRef.current;
+    if (!engine || stopping.current) return;
+    if (playing || engine.playing) {
+      stopping.current = true;
+      playWhenReady.current = false;
+      setPlaying(false);
+      if (stopTimer.current) clearTimeout(stopTimer.current);
+      engine.fadeOutAndStop(SAMPLE_FADE);
+      return;
+    }
+    if (!engine.ready) {
+      if (playWhenReady.current) {
+        playWhenReady.current = false;
+        return;
+      }
+      playWhenReady.current = true;
+      const loaded = await new Promise<boolean>((resolve) => {
+        readyWaiters.current.push(resolve);
+      });
+      if (!loaded || !playWhenReady.current) return;
+      playWhenReady.current = false;
+    }
+    await startPlayback();
+  };
+
   return <SampleContext.Provider value={{ lines, ready, playing, toggle }}>{children}</SampleContext.Provider>;
+}
+
+function conceptsLines(manifest: SessionManifest): string[] {
+  return buildScript(manifest)
+    .slice(0, SAMPLE_SIZE)
+    .map((c) => c.lines[0]?.text)
+    .filter((text): text is string => Boolean(text));
 }

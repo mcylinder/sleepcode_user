@@ -23,12 +23,12 @@ export default function HomeSample() {
         <button
           type="button"
           onClick={() => void toggle()}
-          disabled={!ready}
-          className="sc-btn self-start disabled:opacity-40"
+          aria-busy={!ready}
+          className="sc-btn self-start"
         >
           <span className="inline-flex items-center gap-2">
             {playing ? <PauseIcon size={14} /> : <PlayIcon size={14} className="translate-x-[1px]" />}
-            {playing ? 'Stop sample' : ready ? 'Hear a sample' : 'Preparing sample\u2026'}
+            {playing ? 'Stop sample' : 'Hear a sample'}
           </span>
         </button>
       </div>

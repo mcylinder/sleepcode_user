@@ -15,19 +15,19 @@ export default function HeroRings() {
         <button
           type="button"
           onClick={() => void toggle()}
-          disabled={!ready}
+          aria-busy={!ready}
           aria-label={playing ? 'Stop sample' : `Hear a ${SAMPLE_SECONDS}-second sample`}
-          className="grid h-[clamp(64px,8vw,84px)] w-[clamp(64px,8vw,84px)] place-items-center rounded-full bg-accent text-on-accent transition-opacity disabled:opacity-40"
+          className="grid h-[clamp(64px,8vw,84px)] w-[clamp(64px,8vw,84px)] place-items-center rounded-full bg-accent text-on-accent"
         >
           {playing ? <PauseIcon size={24} /> : <PlayIcon size={24} className="translate-x-[2px]" />}
         </button>
       </Rings>
-      <span className="text-[14px] text-ink-muted" aria-live="polite">
+      <span className="min-h-[1.25em] text-[14px] text-ink-muted" aria-live="polite">
         {playing
           ? free ? `Playing an excerpt of \u2018${free.title}\u2019` : 'Playing an excerpt'
           : ready
             ? free ? `Hear an excerpt of \u2018${free.title}\u2019` : 'Hear an excerpt'
-            : 'Preparing an excerpt…'}
+            : null}
       </span>
     </div>
   );

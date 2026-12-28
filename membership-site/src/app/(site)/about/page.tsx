@@ -30,10 +30,10 @@ export default function AboutPage() {
           get evaluated. Hidden messages ask for trust you can&rsquo;t check.
         </p>
         <p>
-          SleepCode works differently. Each session is a sequence of plain, first-person affirmations in one
-          voice per session, layered over a steady pulse. Every word is audible. You set how much voice you hear,
-          choose how many times each affirmation repeats or how long the session runs, and listen whenever you find a
-          quiet moment. SleepCode isn&rsquo;t a sleep aid.
+          SleepCode works differently. Each session is a sequence of plain, first-person affirmations, spoken by one
+          narrator at a time and layered over a steady pulse. You can change the narrator in Settings. Every word is
+          audible. You set how much voice you hear, choose how many times each affirmation repeats or how long the
+          session runs, and listen whenever you find a quiet moment. SleepCode isn&rsquo;t a sleep aid.
         </p>
 
         <h2>How we build it</h2>

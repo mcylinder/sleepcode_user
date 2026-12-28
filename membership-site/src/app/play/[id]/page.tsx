@@ -93,7 +93,7 @@ export default function PlayerPage() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const { isMember, loading: membershipLoading } = useMembership();
-  const { currentUser } = useAuth();
+  const { currentUser, loading: authLoading } = useAuth();
   const [session, setSession] = useState<Session | null>(null);
 
   useEffect(() => {
@@ -107,9 +107,9 @@ export default function PlayerPage() {
 
   // Every full session needs an account; the free one needs only a free sign-up.
   useEffect(() => {
-    if (!session || currentUser) return;
+    if (authLoading || !session || currentUser) return;
     router.replace(`/login?mode=signup&next=${encodeURIComponent(`/play/${session.id}`)}`);
-  }, [session, currentUser, router]);
+  }, [authLoading, session, currentUser, router]);
 
   useEffect(() => {
     if (!session || !currentUser || membershipLoading) return;
@@ -118,7 +118,7 @@ export default function PlayerPage() {
     }
   }, [session, currentUser, membershipLoading, isMember, router]);
 
-  if (!session || !currentUser || (needsMembership(session) && (membershipLoading || !isMember))) {
+  if (authLoading || !session || !currentUser || (needsMembership(session) && (membershipLoading || !isMember))) {
     return <PlayerMessage text={'Loading\u2026'} />;
   }
   return <Player session={session} />;

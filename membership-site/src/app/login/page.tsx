@@ -32,6 +32,7 @@ function safeNext(value: string | null): string {
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [mode, setMode] = useState<Mode>('signin');
   const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
@@ -88,6 +89,10 @@ export default function LoginPage() {
       return setFormError('Password must be at least 6 characters');
     }
 
+    if (mode === 'signup' && password !== confirmPassword) {
+      return setFormError('The two passwords don\u2019t match.');
+    }
+
     try {
       setLoading(true);
       if (mode === 'signup') {
@@ -119,6 +124,95 @@ export default function LoginPage() {
 
   const heading = HEADINGS[mode];
 
+  const socialButtons = (
+    <div className="mt-4 border-b border-hairline">
+      {SOCIAL_PROVIDERS.map((provider) => (
+        <button
+          key={provider.id}
+          type="button"
+          onClick={() => handleProviderSignIn(provider.id)}
+          disabled={loading}
+          className="sc-row sc-row--between min-h-[52px] w-full text-left text-[16px] font-medium disabled:opacity-50"
+        >
+          <span className="flex items-center gap-3">
+            <ProviderIcon id={provider.id} className="h-4 w-4 text-ink" />
+            {mode === 'signup' ? `An account with ${provider.label}` : `Continue with ${provider.label}`}
+          </span>
+          <ChevronRight className="text-ink-muted" />
+        </button>
+      ))}
+    </div>
+  );
+
+  const emailForm = (
+    <form onSubmit={handleEmailSubmit} className="mt-4 flex flex-col gap-5">
+      <div>
+        <label htmlFor="email" className="sr-only">Email address</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="sc-input"
+          placeholder="Email address"
+        />
+      </div>
+
+      {mode !== 'reset' && (
+        <div>
+          <label htmlFor="password" className="sr-only">Password</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="sc-input"
+            placeholder={mode === 'signup' ? 'Password (at least 6 characters)' : 'Password'}
+          />
+          {mode === 'signup' && (
+            <>
+              <label htmlFor="confirm-password" className="sr-only">Confirm password</label>
+              <input
+                id="confirm-password"
+                name="confirm-password"
+                type="password"
+                autoComplete="new-password"
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="sc-input mt-5"
+                placeholder="Confirm password"
+              />
+            </>
+          )}
+          {mode === 'signin' && (
+            <button type="button" onClick={() => switchMode('reset')} className="sc-textbtn sc-textbtn--muted mt-3 min-h-[44px] text-[14px]">
+              Forgot password?
+            </button>
+          )}
+        </div>
+      )}
+
+      <StatusText status={formError ? { type: 'error', text: formError } : null} />
+
+      <button type="submit" disabled={loading} className="sc-btn mt-2 min-h-[48px] w-full">
+        {loading
+          ? 'One moment\u2026'
+          : mode === 'signup'
+            ? 'Create account'
+            : mode === 'reset'
+              ? 'Send reset link'
+              : 'Sign in'}
+      </button>
+    </form>
+  );
+
   return (
     <div className="sc-frame">
       <header className="sc-px py-[22px]">
@@ -142,78 +236,15 @@ export default function LoginPage() {
           <StatusText status={notice ? { type: 'success', text: notice } : null} />
         </div>
 
-        {mode !== 'reset' && (
+        {mode === 'reset' ? (
+          emailForm
+        ) : (
           <>
-            <div className="mt-4 border-b border-hairline">
-              {SOCIAL_PROVIDERS.map((provider) => (
-                <button
-                  key={provider.id}
-                  onClick={() => handleProviderSignIn(provider.id)}
-                  disabled={loading}
-                  className="sc-row sc-row--between min-h-[52px] w-full text-left text-[16px] font-medium disabled:opacity-50"
-                >
-                  <span className="flex items-center gap-3">
-                    <ProviderIcon id={provider.id} className="h-4 w-4 text-ink" />
-                    Continue with {provider.label}
-                  </span>
-                  <ChevronRight className="text-ink-muted" />
-                </button>
-              ))}
-            </div>
-            <div className="sc-eyebrow sc-eyebrow--muted mt-8">Or use your email</div>
+            {emailForm}
+            <div className="sc-eyebrow sc-eyebrow--muted mt-8">Or continue with</div>
+            {socialButtons}
           </>
         )}
-
-        <form onSubmit={handleEmailSubmit} className="mt-4 flex flex-col gap-5">
-          <div>
-            <label htmlFor="email" className="sr-only">Email address</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="sc-input"
-              placeholder="Email address"
-            />
-          </div>
-
-          {mode !== 'reset' && (
-            <div>
-              <label htmlFor="password" className="sr-only">Password</label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="sc-input"
-                placeholder={mode === 'signup' ? 'Password (at least 6 characters)' : 'Password'}
-              />
-              {mode === 'signin' && (
-                <button type="button" onClick={() => switchMode('reset')} className="sc-textbtn sc-textbtn--muted mt-3 min-h-[44px] text-[14px]">
-                  Forgot password?
-                </button>
-              )}
-            </div>
-          )}
-
-          <StatusText status={formError ? { type: 'error', text: formError } : null} />
-
-          <button type="submit" disabled={loading} className="sc-btn mt-2 min-h-[48px] w-full">
-            {loading
-              ? 'One moment\u2026'
-              : mode === 'signup'
-                ? 'Create account'
-                : mode === 'reset'
-                  ? 'Send reset link'
-                  : 'Sign in'}
-          </button>
-        </form>
 
         <div className="mt-6 text-center text-[15px] text-ink-muted">
           {mode === 'reset' ? (

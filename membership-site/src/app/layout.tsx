@@ -5,6 +5,7 @@ import ClientAuthProvider from '@/components/ClientAuthProvider'
 import CookieBanner from '@/components/CookieBanner'
 import Plausible from '@/components/site/Plausible'
 import { DissolveProvider } from '@/components/ui/Dissolve'
+import { SITE_URL } from '@/lib/site'
 
 const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
@@ -18,7 +19,6 @@ const plexMono = IBM_Plex_Mono({
   variable: '--font-plex-mono',
 })
 
-const SITE_URL = 'https://sleepcoding.me'
 const SITE_DESCRIPTION =
   'Supraliminal means nothing is hidden. Pick a goal, press play as you drift off, and one calm voice speaks clear affirmations about it, set to a steady pulse.'
 

@@ -66,7 +66,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       ...MEMBERSHIP_QUESTIONS,
       {
         q: 'Is my data private?',
-        a: 'We keep only what we need to run your membership. No ads and no third-party trackers.',
+        a: 'Yes. We keep only what we need to run your account, and we never sell it or show you ads. Stripe handles payments, so we never see your full card number. To see which pages get visited, we use Plausible, a privacy-friendly analytics service that sets no cookies and doesn\u2019t build a profile of you.',
       },
     ],
   },
@@ -79,7 +79,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: 'What backgrounds can I use?',
-        a: 'Choose Pulse, Nature, or Music in Settings → Background. Pulse is bilateral audio stimulation with four stereo widths (Center to Full). Nature and Music are looping beds mixed under the voice. Volume is your device’s own control; SleepCode no longer has a separate Level slider.',
+        a: 'Choose Pulse, Nature, or Music in Settings → Background. Pulse is bilateral audio stimulation with four stereo widths (Center to Full). Nature and Music are looping beds mixed under the voice. Volume is your device’s own control.',
       },
       {
         q: 'What is Mix?',

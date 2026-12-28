@@ -69,7 +69,7 @@ function FeaturedRow({ session, isMember }: { session: Session; isMember: boolea
     >
       {body}
       <span className="flex flex-none items-center gap-2 text-[13px] text-ink-muted">
-        <span className="hidden sm:inline">SleepCode+</span>
+        <span>SleepCode+</span>
         <span className="grid h-9 w-9 place-items-center rounded-full border border-hairline-strong">
           <LockIcon size={14} />
         </span>

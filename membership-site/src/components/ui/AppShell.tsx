@@ -5,7 +5,7 @@ import RingField from '@/components/site/RingField';
 // Library and Account use the same header and footer as the rest of the site,
 // so the menu stays in one place everywhere (see useMainNav for the links).
 export default function AppShell({
-  maxWidth = 860,
+  maxWidth = 1060,
   children,
 }: {
   // Kept so existing callers compile; the active item comes from the URL.

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import ArticleLayout from '@/components/site/ArticleLayout';
 import LegalContact from '@/components/LegalContact';
-import { LEGAL_EFFECTIVE_DATE, pageMeta } from '@/lib/site';
+import { TERMS_EFFECTIVE_DATE, pageMeta } from '@/lib/site';
 
 export const metadata: Metadata = pageMeta(
   'Terms',
@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta(
 
 export default function TermsPage() {
   return (
-    <ArticleLayout eyebrow="Terms" title="Terms & Conditions" byline={`Effective ${LEGAL_EFFECTIVE_DATE}`}>
+    <ArticleLayout eyebrow="Terms" title="Terms & Conditions" byline={`Effective ${TERMS_EFFECTIVE_DATE}`}>
       <div className="sc-prose">
         <p>
           These Terms &amp; Conditions (&quot;Terms&quot;) are an agreement between you and Peter DuCharme, an individual doing business as SleepCode in
@@ -23,8 +23,8 @@ export default function TermsPage() {
           <h2>1. The Service</h2>
           <p>
             SleepCode provides supraliminal audio sessions: clearly audible, first-person affirmations about a chosen goal,
-            spoken over a steady pulse. Sessions are meant to be played as you fall asleep, but SleepCode is not a sleep
-            aid. See section 6.
+            spoken over a steady pulse. You can listen whenever it suits you, at a low, comfortable volume. SleepCode is
+            not a sleep aid. See section 6.
           </p>
         </section>
 
@@ -35,8 +35,9 @@ export default function TermsPage() {
             guardian has agreed to these Terms.
           </p>
           <p>
-            2.2 You can listen to free sessions without an account. An account lets you keep your settings and progress
-            across devices.
+            2.2 Listening to any session, including free ones, requires a free sign-up with an email address or a Google,
+            Apple, or Facebook sign-in. The short sample on the home page can play without signing up. Signing up keeps
+            your settings and progress across devices.
           </p>
           <p>
             2.3 If you create an account, please give accurate information and keep your sign-in details secure. You are
@@ -51,12 +52,18 @@ export default function TermsPage() {
             through a paid membership.
           </p>
           <p>
-            3.2 If we offer paid plans, the price, billing period, and renewal terms will be shown before you buy.
-            Payments are processed by Stripe. Paid plans renew automatically until canceled.
+            3.2 SleepCode+ is a paid membership. The current price and billing period are shown on the Pricing page and at
+            checkout before you pay. Payments are processed by Stripe. Memberships renew automatically until canceled.
           </p>
           <p>
             3.3 You can cancel a paid plan at any time from your Account page. You keep access until the end of the period
             you paid for, and you won&rsquo;t be charged again. Except where required by law, payments are non-refundable.
+          </p>
+          <p>
+            3.4 We may offer promotional codes, including codes for free or discounted SleepCode+ access for a set period.
+            Checkout shows the discount before you pay. When a free or discounted period ends, your membership renews at
+            the regular price unless you cancel. Checkout asks for a payment method, and that card is charged when the
+            regular price begins. Codes have no cash value and can&rsquo;t be transferred unless we say so.
           </p>
         </section>
 

@@ -6,6 +6,7 @@ import HeroCta from '@/components/site/HeroCta';
 import HomeSessions from '@/components/site/HomeSessions';
 import HeroRings from '@/components/site/HeroRings';
 import SampleProvider from '@/components/site/SampleProvider';
+import { PRICES } from '@/lib/membership';
 
 export const metadata: Metadata = {
   title: {
@@ -36,7 +37,7 @@ const STEPS = [
   },
   {
     title: 'Side to side.',
-    body: 'Inspired by bilateral audio stimulation, the pulse travels between your ears. Follow it, or let it fade into the background. Choose a width in Settings → Background, or layer Nature or Music instead.',
+    body: 'Inspired by bilateral audio stimulation, the pulse travels between your ears. Follow it, or let it fade into the background. You can set how wide it moves, or listen with Nature or Music instead.',
   },
 ];
 
@@ -52,6 +53,11 @@ export default function LandingPage() {
             <span className="block">Make room for a better thought.</span>
           </h1>
           <HeroCta />
+          <ForVisitors>
+            <p className="text-[15px] leading-[1.5] text-ink-muted">
+              Fresh Start is free. SleepCode+ is {PRICES.month.amount} a month or {PRICES.year.amount} a year.
+            </p>
+          </ForVisitors>
         </div>
         <div className="w-full max-w-[min(64vw,380px)] justify-self-center">
           <HeroRings />

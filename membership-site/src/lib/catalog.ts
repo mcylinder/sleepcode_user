@@ -107,6 +107,23 @@ export function moreSessionsLabel(count: number): string {
   return `${count} more ${count === 1 ? 'session' : 'sessions'}`;
 }
 
+// Other sessions in the same goal. A series counts once, and the current series is left out.
+export function relatedSessions(session: Session, limit = 3): Session[] {
+  const currentSeries = sessionPartInfo(session) ? session.title : null;
+  const seen = new Set<string>();
+  const related: Session[] = [];
+  for (const other of SESSIONS) {
+    if (other.theme !== session.theme || other.id === session.id) continue;
+    if (currentSeries && other.title === currentSeries) continue;
+    const key = sessionPartInfo(other) ? other.title : other.id;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    related.push(other);
+    if (related.length === limit) break;
+  }
+  return related;
+}
+
 const LAST_SESSION_KEY = 'sleepcode_last_session';
 const RECENT_SESSIONS_KEY = 'sleepcode_recent_sessions';
 const RECENT_KEEP = 5;

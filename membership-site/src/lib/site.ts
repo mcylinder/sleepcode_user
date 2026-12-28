@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 
 export const CONTACT_EMAIL = 'contact@sleepcoding.me';
+export const SITE_URL = 'https://sleepcoding.me';
 
 // Effective date shown on Privacy, Terms and Cookies. Update only when the policy text changes.
 export const LEGAL_EFFECTIVE_DATE = 'October 22, 2026';
+/** Terms last revised independently of Privacy/Cookies. */
+export const TERMS_EFFECTIVE_DATE = 'December 28, 2026';
 
 const SITE_NAME = 'SleepCode';
 

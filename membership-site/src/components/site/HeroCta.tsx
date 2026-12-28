@@ -43,7 +43,7 @@ export default function HeroCta({ size = 'lg' }: { size?: 'lg' | 'md' }) {
           }}
           className={btn}
         >
-          Continue {resume.session.title}
+          Start free
         </a>
         {resume.playedAt && (
           <span className="text-[14px] text-ink-muted">Last played {playedAgo(resume.playedAt)}</span>

@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMembership } from '@/hooks/useMembership';
+import { FEATURED_FREE_SESSION, playerHref } from '@/lib/catalog';
 
 export interface NavItem {
   href: string;
@@ -22,6 +23,12 @@ export function useMainNav(): NavItem[] {
     { href: '/how-to-listen', label: 'How to listen' },
     ...(isMember ? [] : [{ href: '/pricing', label: 'Pricing' }]),
     { href: '/faq', label: 'FAQ' },
+    ...(!currentUser && FEATURED_FREE_SESSION
+      ? [{
+          href: `/login?mode=signup&next=${encodeURIComponent(playerHref(FEATURED_FREE_SESSION))}`,
+          label: 'Start free',
+        }]
+      : []),
     currentUser
       ? { href: '/account', label: 'Account' }
       : { href: `/login?next=${encodeURIComponent(pathname || '/library')}`, label: 'Sign in', match: '/login' },

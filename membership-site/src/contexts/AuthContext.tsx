@@ -202,9 +202,5 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     redirectError,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {!loading && children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

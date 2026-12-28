@@ -63,12 +63,11 @@ export default function Rings({
               border: '1.5px solid currentColor',
               opacity: restOpacity,
               transition: 'opacity 1.4s ease',
-              animation: glowing
-                ? `scPulseBeat ${period}s ease-in-out infinite`
-                : shimmer
-                  ? 'scRingShimmer 7s ease-in-out infinite'
-                  : 'none',
-              animationDelay: glowing ? `${i * period * 0.12}s` : shimmer ? `${i * 0.55}s` : undefined,
+              animationName: glowing ? 'scPulseBeat' : shimmer ? 'scRingShimmer' : 'none',
+              animationDuration: glowing ? `${period}s` : shimmer ? '7s' : undefined,
+              animationTimingFunction: glowing || shimmer ? 'ease-in-out' : undefined,
+              animationIterationCount: glowing || shimmer ? 'infinite' : undefined,
+              animationDelay: glowing ? `${i * period * 0.12}s` : shimmer ? `${i * 0.55}s` : '0s',
             }}
           />
         ))}
@@ -79,7 +78,10 @@ export default function Rings({
               background: 'currentColor',
               opacity: glowing ? 1 : 0.75,
               transition: 'opacity 1.4s ease',
-              animation: glowing ? `scPulseDot ${period}s ease-in-out infinite` : 'none',
+              animationName: glowing ? 'scPulseDot' : 'none',
+              animationDuration: glowing ? `${period}s` : undefined,
+              animationTimingFunction: glowing ? 'ease-in-out' : undefined,
+              animationIterationCount: glowing ? 'infinite' : undefined,
             }}
           />
         )}
